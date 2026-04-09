@@ -1,9 +1,10 @@
-from flask import Flask,render_template,request,redirect,url_for
+from flask import Flask,render_template,request,redirect,url_for, flash
 from flask_sqlalchemy import SQLAlchemy
 app = Flask(__name__)
 
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///goals.db'
 db = SQLAlchemy(app)
+app.secret_key= 'your_secret_key'
 
 class Goal(db.Model):
      id = db.Column(db.Integer, primary_key=True)
@@ -24,28 +25,30 @@ def add_goal():
         new_goal = Goal(name=request.form['name'], category=request.form['category'])
         db.session.add(new_goal)
         db.session.commit()
+        flash('Goal added successfully!', 'success')
         return redirect(url_for('home'))
     return render_template('add.html')
       
 
-@app.route('/delete/<int:index>')
+@app.route('/delete/<int:id>')
 def delete_goal(id): 
     goal = Goal.query.get_or_404(id)
     db.session.delete(goal)
     db.session.commit()
+    flash('Goal deleted successfully!', 'danger')
     return redirect(url_for('home'))
 
 
-@app.route('/edit/<int:index>', methods=['GET', 'POST'])
-def edit_goal(id):
+@app.route('/edit/<int:id>', methods=['GET', 'POST'])
+def edit(id):
     goal = Goal.query.get_or_404(id)
     if request.method == 'POST':
         goal.name = request.form['name']
         goal.category = request.form['category']
         db.session.commit()
-        
+        flash('Goal updated successfully!', 'info')
         return redirect(url_for('home'))
-    return render_template('edit.html', goal=goals[index])
+    return render_template('edit.html', goal=goal)
      
 
 if __name__ == '__main__':
